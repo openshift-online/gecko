@@ -2,6 +2,34 @@
 
 Kubernetes-style API server for managed hosted clusters on GCP. Uses [orlop](../orlop/) for code generation and the dual API surface (private/public field filtering via `+orlop:public` markers).
 
+## Regional rollout policy foundation
+
+The private API stores a singleton `ControlPlaneRolloutPolicy` named
+`regional-default`. Its `spec.maxConcurrentUpgrades` must be explicitly set
+between 0 and 1000. Zero represents a pause for new admissions. The policy and
+its cross-customer reservation status are absent from the public API.
+
+```yaml
+apiVersion: gcp.managed.openshift.io/v1
+kind: ControlPlaneRolloutPolicy
+metadata:
+  name: regional-default
+spec:
+  maxConcurrentUpgrades: 5
+```
+
+This is an API foundation: creating this object does not yet limit upgrades.
+Reservation allocation, dispatch enforcement, recovery, and release are separate
+controller work. The value five above is illustrative, not a default.
+
+The regional capacity coordinator owns `/status`, including at most 1000 active
+reservations. Lowering the configured allowance may leave occupancy above it;
+updates must retain that accounting. Main-resource PUTs must preserve existing
+status; PATCH can change the allowance without sending status. Policy deletion
+is disabled to prevent losing accounting or racing a new allocation. Operators
+pause admission by setting the allowance to zero. Neither reservation age nor
+policy edits establish that an upgrade stopped.
+
 ## Running Locally
 
 The private API uses GenericAPIServer (HTTPS). The public API uses a chi.Router over plain HTTP.

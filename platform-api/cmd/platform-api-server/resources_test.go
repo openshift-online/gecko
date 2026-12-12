@@ -2,6 +2,8 @@ package main
 
 import (
 	"testing"
+
+	privatev1 "github.com/openshift-online/gecko/platform-api/api/private/v1"
 )
 
 func TestGetPublicResourcesCatalogVerbs(t *testing.T) {
@@ -38,6 +40,33 @@ func TestGetPublicResourcesCatalogVerbs(t *testing.T) {
 	for kind := range wantAuthorizationExempt {
 		if !seen[kind] {
 			t.Errorf("public resource %s not found", kind)
+		}
+	}
+}
+
+func TestControlPlaneRolloutPolicyPrivateRegistration(t *testing.T) {
+	gvk := privatev1.GroupVersion.WithKind("ControlPlaneRolloutPolicy")
+	if !getPrivateScheme().Recognizes(gvk) || !getPrivateScheme().Recognizes(gvk.GroupVersion().WithKind("ControlPlaneRolloutPolicyList")) {
+		t.Fatal("private scheme must register the policy and its list")
+	}
+	found := false
+	for _, resource := range getPrivateResources() {
+		if resource.GVK == gvk {
+			found = true
+			if resource.Namespaced || resource.ParentResource != nil || resource.Plural != "controlplanerolloutpolicies" {
+				t.Fatal("policy must be an independently stored regional resource")
+			}
+		}
+	}
+	if !found {
+		t.Fatal("private resource registration is missing")
+	}
+	if getPublicScheme().Recognizes(gvk) {
+		t.Fatal("public scheme exposes the private regional policy")
+	}
+	for _, resource := range getPublicResources() {
+		if resource.GVK == gvk {
+			t.Fatal("public resources expose the private regional policy")
 		}
 	}
 }
