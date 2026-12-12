@@ -7,13 +7,13 @@ require (
 	cloud.google.com/go/secretmanager v1.25.0
 	github.com/go-logr/logr v1.4.4
 	github.com/openshift-online/gecko/platform-api v0.1.1
-	github.com/openshift-online/kube-applier-gcp v0.0.0-20261211204204-3532caae4c28
+	github.com/openshift-online/kube-applier-gcp v0.0.0-20261212045215-50def9cdc5c3
 	github.com/spf13/cobra v1.10.2
 	github.com/stretchr/testify v1.12.1
 	go.opentelemetry.io/otel/trace v1.48.0
 	google.golang.org/api v0.317.0
 	google.golang.org/grpc v1.85.1
-	k8s.io/apimachinery v0.37.3
+	k8s.io/apimachinery v0.37.4
 	k8s.io/client-go v0.37.3
 	sigs.k8s.io/controller-runtime v0.25.3
 )
@@ -47,7 +47,7 @@ require (
 	k8s.io/apiserver v0.37.3 // indirect
 	k8s.io/component-base v0.37.3 // indirect
 	k8s.io/kms v0.37.3 // indirect
-	k8s.io/streaming v0.37.3 // indirect
+	k8s.io/streaming v0.37.4 // indirect
 	sigs.k8s.io/apiserver-network-proxy/konnectivity-client v0.37.0 // indirect
 )
 
