@@ -1,0 +1,184 @@
+description: |-
+  ControlPlaneRolloutPolicy configures regional control-plane upgrade capacity.
+  This resource and its cross-customer reservations are private platform data.
+  Defining a policy does not enable enforcement; the upgrade coordinator must
+  reserve capacity and the installer must honor that reservation before dispatch.
+properties:
+  apiVersion:
+    description: |-
+      APIVersion defines the versioned schema of this representation of an object.
+      Servers should convert recognized schemas to the latest internal value, and
+      may reject unrecognized values.
+      More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
+    type: string
+  kind:
+    description: |-
+      Kind is a string value representing the REST resource this object represents.
+      Servers may infer this from the endpoint the client submits requests to.
+      Cannot be updated.
+      In CamelCase.
+      More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
+    type: string
+  metadata:
+    type: object
+  spec:
+    description: spec contains the platform-managed regional capacity configuration.
+    properties:
+      maxConcurrentUpgrades:
+        description: |-
+          maxConcurrentUpgrades limits new upgrade admissions across management
+          clusters, namespaces, channels, and targets in this regional API deployment.
+          Zero pauses new admissions while existing reservations remain occupied.
+          Lowering the limit does not cancel or discard existing reservations.
+          There is no default; operators must explicitly configure the allowance.
+        format: int32
+        maximum: 1000
+        minimum: 0
+        type: integer
+    required:
+    - maxConcurrentUpgrades
+    type: object
+  status:
+    description: status contains bookkeeping owned by the regional capacity coordinator.
+    properties:
+      activeReservations:
+        description: |-
+          activeReservations identifies occupied slots, including uncertain delivery
+          and adopted upgrades. It may exceed maxConcurrentUpgrades after adoption or
+          a limit reduction. It is not a queue or an upgrade history. A reservation
+          does not itself authorize dispatch, and reservedTime is not an expiry.
+          Writers must use the fetched resourceVersion to update this list atomically.
+        items:
+          description: |-
+            ControlPlaneUpgradeReservation identifies one occupied regional upgrade slot.
+            Detailed upgrade progress and dispatch authority remain on the Cluster.
+          properties:
+            attemptID:
+              description: |-
+                attemptID is an opaque identity reused across retries of this attempt.
+                It is not derived from the version or whole-object generation.
+              maxLength: 128
+              minLength: 1
+              type: string
+            channelGroup:
+              description: channelGroup is the release group associated with this
+                attempt.
+              maxLength: 128
+              minLength: 1
+              type: string
+            clusterName:
+              description: clusterName identifies the Cluster within its namespace.
+              maxLength: 253
+              minLength: 1
+              type: string
+            clusterNamespace:
+              description: clusterNamespace identifies the customer namespace of the
+                installation.
+              maxLength: 63
+              minLength: 1
+              type: string
+            clusterUID:
+              description: clusterUID distinguishes an installation from a recreated
+                Cluster name.
+              maxLength: 128
+              minLength: 1
+              type: string
+            reservedTime:
+              description: reservedTime records when the slot was allocated, not when
+                it may be freed.
+              format: date-time
+              type: string
+            sourceVersion:
+              description: sourceVersion is the completed control-plane version at
+                reservation time.
+              maxLength: 128
+              minLength: 1
+              type: string
+            targetVersion:
+              description: |-
+                targetVersion is the exact release associated with this occupied slot.
+                Observing an adopted upgrade never grants permission to dispatch its target.
+              maxLength: 128
+              minLength: 1
+              type: string
+          required:
+          - attemptID
+          - channelGroup
+          - clusterName
+          - clusterNamespace
+          - clusterUID
+          - reservedTime
+          - sourceVersion
+          - targetVersion
+          type: object
+        maxItems: 1000
+        type: array
+        x-kubernetes-list-map-keys:
+        - clusterUID
+        x-kubernetes-list-type: map
+      conditions:
+        description: conditions reports observations owned by the regional capacity
+          coordinator.
+        items:
+          description: Condition contains details for one aspect of the current state
+            of this API Resource.
+          properties:
+            lastTransitionTime:
+              description: |-
+                lastTransitionTime is the last time the condition transitioned from one status to another.
+                This should be when the underlying condition changed.  If that is not known, then using the time when the API field changed is acceptable.
+              format: date-time
+              type: string
+            message:
+              description: |-
+                message is a human readable message indicating details about the transition.
+                This may be an empty string.
+              maxLength: 32768
+              type: string
+            observedGeneration:
+              description: |-
+                observedGeneration represents the .metadata.generation that the condition was set based upon.
+                For instance, if .metadata.generation is currently 12, but the .status.conditions[x].observedGeneration is 9, the condition is out of date
+                with respect to the current state of the instance.
+              format: int64
+              minimum: 0
+              type: integer
+            reason:
+              description: |-
+                reason contains a programmatic identifier indicating the reason for the condition's last transition.
+                Producers of specific condition types may define expected values and meanings for this field,
+                and whether the values are considered a guaranteed API.
+                The value should be a CamelCase string.
+                This field may not be empty.
+              maxLength: 1024
+              minLength: 1
+              pattern: ^[A-Za-z]([A-Za-z0-9_,:]*[A-Za-z0-9_])?$
+              type: string
+            status:
+              description: status of the condition, one of True, False, Unknown.
+              enum:
+              - "True"
+              - "False"
+              - Unknown
+              type: string
+            type:
+              description: type of condition in CamelCase or in foo.example.com/CamelCase.
+              maxLength: 316
+              pattern: ^([a-z0-9]([-a-z0-9]*[a-z0-9])?(\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*/)?(([A-Za-z0-9][-A-Za-z0-9_.]*)?[A-Za-z0-9])$
+              type: string
+          required:
+          - lastTransitionTime
+          - message
+          - reason
+          - status
+          - type
+          type: object
+        maxItems: 16
+        type: array
+        x-kubernetes-list-map-keys:
+        - type
+        x-kubernetes-list-type: map
+    type: object
+required:
+- spec
+type: object

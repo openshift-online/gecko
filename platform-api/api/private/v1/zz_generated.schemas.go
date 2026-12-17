@@ -17,6 +17,10 @@ var (
 	//go:embed .schemas/cluster_schema.yaml
 	ClusterSchemaYAML string
 
+	// ControlPlaneRolloutPolicySchemaYAML contains the OpenAPI v3 schema for ControlPlaneRolloutPolicy.
+	//go:embed .schemas/controlplanerolloutpolicy_schema.yaml
+	ControlPlaneRolloutPolicySchemaYAML string
+
 	// NodePoolSchemaYAML contains the OpenAPI v3 schema for NodePool.
 	//go:embed .schemas/nodepool_schema.yaml
 	NodePoolSchemaYAML string
@@ -75,6 +79,15 @@ var ClusterResourceInfo = types.ResourceInfo{
 			JSONPath:    ".metadata.creationTimestamp",
 		},
 	},
+}
+
+// ControlPlaneRolloutPolicyResourceInfo describes the ControlPlaneRolloutPolicy resource type.
+var ControlPlaneRolloutPolicyResourceInfo = types.ResourceInfo{
+	GVK:        GroupVersion.WithKind("ControlPlaneRolloutPolicy"),
+	Plural:     "controlplanerolloutpolicies",
+	Singular:   "controlplanerolloutpolicy",
+	Namespaced: false,
+	SchemaYAML: ControlPlaneRolloutPolicySchemaYAML,
 }
 
 // NodePoolResourceInfo describes the NodePool resource type.
@@ -171,6 +184,7 @@ func GetResourceInfos() []types.ResourceInfo {
 	return []types.ResourceInfo{
 		ChannelResourceInfo,
 		ClusterResourceInfo,
+		ControlPlaneRolloutPolicyResourceInfo,
 		NodePoolResourceInfo,
 		PlatformRoleResourceInfo,
 		RoleBindingResourceInfo,
