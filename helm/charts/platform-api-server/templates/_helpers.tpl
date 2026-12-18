@@ -71,9 +71,17 @@ Create the name of the migration service account to use
 {{- end }}
 
 {{/*
-Validate required values that must not remain as placeholders.
+validateValues fails rendering when mandatory values are missing or
+placeholder. region and project are always required; the GCP region this
+server runs in and the GCP project it belongs to.
 */}}
 {{- define "platform-api-server.validateValues" -}}
+{{- if not .Values.region -}}
+{{- fail "region must be set (the GCP region this platform-api-server runs in)" -}}
+{{- end -}}
+{{- if not .Values.project -}}
+{{- fail "project must be set (the GCP project this platform-api-server runs in)" -}}
+{{- end -}}
 {{- $registry := trim (toString .Values.image.registry) -}}
 {{- if or (not $registry) (eq $registry "CHANGE_ME") -}}
 {{- fail "image.registry must be set (e.g. --set image.registry=quay.io)" -}}

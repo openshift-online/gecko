@@ -57,6 +57,7 @@ func main() {
 		devAuth              bool
 		migrateOnly          bool
 		allowIAMApplications bool
+		gcpProject           string
 		publicAPIMetrics     bool
 		allowUnauthMetrics   bool
 	)
@@ -79,6 +80,7 @@ func main() {
 	flag.BoolVar(&devAuth, "dev-auth", false, "accept X-Dev-User for public API authentication (local development only)")
 	flag.BoolVar(&migrateOnly, "migrate-only", false, "run Spanner DDL migrations and exit (for PreSync Jobs)")
 	flag.BoolVar(&allowIAMApplications, "enable-iam-application-writes", false, "allow new IAM application assertions after compatible API and controllers are deployed")
+	flag.StringVar(&gcpProject, "gcp-project", "", "GCP project used to list zones for NodePool zone-existence validation (empty disables the existence check, region-prefix checks still apply)")
 	flag.BoolVar(&publicAPIMetrics, "public-api-metrics", true, "record public API golden-signal metrics (served on the private metrics endpoint)")
 	flag.BoolVar(&allowUnauthMetrics, "private-metrics-always-allow", false, "allow unauthenticated scrapes of the private /metrics endpoint by adding it to the authorization always-allow paths (served only on the private port; the Helm chart enables it explicitly for GMP collection — bare/kustomize deployments must opt in)")
 	flag.Parse()
@@ -228,6 +230,7 @@ func main() {
 	if err != nil {
 		log.Fatalf("Failed to create NodePool upgrade validator: %v", err)
 	}
+	zoneValidator := newNodePoolZoneValidator(region, newNodePoolZoneCatalog(context.Background(), gcpProject, region))
 	releaseValidator, err := newClusterReleaseValidator(storageFactory, privateScheme)
 	if err != nil {
 		log.Fatalf("Failed to create Cluster release validator: %v", err)
@@ -247,6 +250,8 @@ func main() {
 		RoleExists:                   stores.RoleExists,
 		PlatformRoleExists:           stores.PlatformRoleExists,
 		ValidateNodePoolUpgrade:      upgradeValidator.Validate,
+		ValidateNodePoolZone:         zoneValidator.Validate,
+		ValidateClusterRegion:        newClusterRegionValidator(region),
 		ValidateClusterRelease:       releaseValidator.Validate,
 		WIFConfigTemplate:            templateLookup,
 		AllowIAMApplicationWrites:    allowIAMApplications,
