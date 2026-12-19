@@ -11,9 +11,14 @@ import (
 	utilversion "k8s.io/apimachinery/pkg/util/version"
 )
 
-func (p *NodePool) ValidateCreate(_ context.Context) error {
+func (p *NodePool) ValidateCreate(ctx context.Context) error {
 	if p.Spec.Release.UpgradeStartTime != nil {
 		return fmt.Errorf("spec.release.upgradeStartTime may only be set after the NodePool has been installed")
+	}
+	if validate := getValidatorDeps().ValidateNodePoolZone; validate != nil {
+		if err := validate(ctx, p); err != nil {
+			return err
+		}
 	}
 	return nil
 }
@@ -24,6 +29,16 @@ func (p *NodePool) ValidateUpdate(ctx context.Context, oldObj runtime.Object) er
 	old, ok := oldObj.(*NodePool)
 	if !ok {
 		return fmt.Errorf("expected old object to be *NodePool, got %T", oldObj)
+	}
+	// The zone immutability rule only fires when an old zone exists: a pool
+	// created without platform.gcp may still have its zone set for the first
+	// time here, so newly added zones get the same validation as create.
+	if zoneAdded(old, p) {
+		if validate := getValidatorDeps().ValidateNodePoolZone; validate != nil {
+			if err := validate(ctx, p); err != nil {
+				return err
+			}
+		}
 	}
 	if apiequality.Semantic.DeepEqual(p.Spec.Release, old.Spec.Release) {
 		return nil
@@ -64,6 +79,21 @@ func (p *NodePool) ValidateUpdate(ctx context.Context, oldObj runtime.Object) er
 }
 
 func (p *NodePool) ValidateDelete(_ context.Context) error { return nil }
+
+// zoneAdded reports whether the update sets a GCP zone where the old object
+// had none. Changes to an existing zone are rejected earlier by the schema's
+// "zone is immutable" rule, which only skips the transition when the old
+// value is unset.
+func zoneAdded(old, updated *NodePool) bool {
+	var oldZone, newZone string
+	if old.Spec.Platform.GCP != nil {
+		oldZone = old.Spec.Platform.GCP.Zone
+	}
+	if updated.Spec.Platform.GCP != nil {
+		newZone = updated.Spec.Platform.GCP.Zone
+	}
+	return oldZone == "" && newZone != ""
+}
 
 // These conditions describe coordinator approval and dispatch without a separate
 // upgrade request or controller bookkeeping object in the NodePool API.

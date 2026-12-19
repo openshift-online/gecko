@@ -7,7 +7,7 @@ metadata:
   name: {{ printf "%s-spanner-user" (include "platform-api-server.fullname" .) }}
   annotations:
     argocd.argoproj.io/sync-wave: "-5"
-    cnrm.cloud.google.com/project-id: {{ required "spanner.projectId is required when spanner is enabled" .Values.spanner.projectId | quote }}
+    cnrm.cloud.google.com/project-id: {{ .Values.spanner.projectId | quote }}
   labels:
     {{- include "platform-api-server.labels" . | nindent 4 }}
 spec:

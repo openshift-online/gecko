@@ -14,6 +14,20 @@ image:
 nameOverride: ""
 fullnameOverride: ""
 
+# Mandatory. The GCP region this platform-api-server instance runs in.
+# Cluster admission validation rejects creates whose spec.platform.gcp.region
+# differs from it, and the replication write guard consumes it when enabled.
+# Rendering fails when unset. ArgoCD deployments pass it from the
+# region-level applicationset values.
+region: ""
+
+# Mandatory. The GCP project this platform-api-server instance belongs to:
+# passed as --gcp-project for NodePool zone-existence validation
+# (compute.zones.list) and used for the zone-viewer IAM grant. Spanner
+# resources use spanner.projectId (required when Spanner is enabled), which
+# may equal this value. Rendering fails when unset.
+project: ""
+
 apiService:
   group: gcp.managed.openshift.io
   version: v1
@@ -37,8 +51,8 @@ publicApi:
   bindAddress: ""
   replicationWriteGuard:
     # Roll out to every follower API replica before enabling mirror consumption.
+    # The guard always uses the root region value for --region.
     enabled: false
-    region: ""
     leaderRegion: ""
     # Public replicated resources to fence, as plural.group identifiers. Keep
     # aligned with the replication controller's replicate value, but limited to
@@ -102,6 +116,7 @@ platformRoles:
   enabled: true
 
 corsOrigins: []
+
 
 featureFlags:
   # Mount a flagd-compatible configuration file when enabled.
@@ -276,6 +291,8 @@ alloydb:
 # accounts so the long-running app never holds admin privileges.
 spanner:
   enabled: false
+  # Required when spanner is enabled: the GCP project hosting the Spanner
+  # resources. May equal the root project value.
   projectId: ""
   instanceId: ""
   databaseId: "gecko"
