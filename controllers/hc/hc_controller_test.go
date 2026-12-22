@@ -25,6 +25,7 @@ import (
 	"k8s.io/utils/ptr"
 
 	"sigs.k8s.io/controller-runtime/pkg/client"
+	"sigs.k8s.io/controller-runtime/pkg/client/apiutil"
 	"sigs.k8s.io/controller-runtime/pkg/reconcile"
 )
 
@@ -166,11 +167,13 @@ func (m *mockStoreClient) Apply(_ context.Context, _ runtime.ApplyConfiguration,
 }
 func (m *mockStoreClient) SubResource(_ string) client.SubResourceClient { return nil }
 func (m *mockStoreClient) Scheme() *runtime.Scheme                       { return nil }
-func (m *mockStoreClient) RESTMapper() meta.RESTMapper                   { return nil }
+func (m *mockStoreClient) RESTMapper() apiutil.RESTMapper                { return nil }
 func (m *mockStoreClient) GroupVersionKindFor(_ runtime.Object) (schema.GroupVersionKind, error) {
 	return schema.GroupVersionKind{}, nil
 }
-func (m *mockStoreClient) IsObjectNamespaced(_ runtime.Object) (bool, error) { return false, nil }
+func (m *mockStoreClient) IsObjectNamespaced(_ context.Context, _ runtime.Object) (bool, error) {
+	return false, nil
+}
 
 // errTransport is a transport.Client that returns configurable errors.
 type errTransport struct {
