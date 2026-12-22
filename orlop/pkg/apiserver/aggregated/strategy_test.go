@@ -11,9 +11,9 @@ import (
 	"github.com/openshift-online/gecko/orlop/pkg/apiserver/constants"
 	pkgschema "github.com/openshift-online/gecko/orlop/pkg/apiserver/schema"
 
-	apiextensionsv1 "k8s.io/apiextensions-api/pkg/apis/apiextensions/v1"
+	apiextv1types "k8s.io/apiextensions-api/pkg/apis/apiextensions/v1"
 	apiext "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions"
-	apiextv1 "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1"
+	apiextv1conversion "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1"
 	extschema "k8s.io/apiextensions-apiserver/pkg/apiserver/schema"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
@@ -572,13 +572,13 @@ func TestPrepareForUpdate_PreservesCreatedByAnnotation(t *testing.T) {
 func newObjectSchemaProcessor(t *testing.T) *pkgschema.Processor {
 	t.Helper()
 
-	var propsV1 apiextensionsv1.JSONSchemaProps
+	var propsV1 apiextv1types.JSONSchemaProps
 	if err := yaml.Unmarshal([]byte(testv1.ObjectSchemaYAML), &propsV1); err != nil {
 		t.Fatalf("failed to unmarshal schema YAML: %v", err)
 	}
 
 	var props apiext.JSONSchemaProps
-	if err := apiextv1.Convert_v1_JSONSchemaProps_To_apiextensions_JSONSchemaProps(&propsV1, &props, nil); err != nil {
+	if err := apiextv1conversion.Convert_v1_JSONSchemaProps_To_apiextensions_JSONSchemaProps(&propsV1, &props, nil); err != nil {
 		t.Fatalf("failed to convert schema: %v", err)
 	}
 

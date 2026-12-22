@@ -21,9 +21,9 @@ import (
 	privatev1 "github.com/openshift-online/gecko/platform-api/api/private/v1"
 	publicv1 "github.com/openshift-online/gecko/platform-api/api/public/v1"
 
-	apiextensionsv1 "k8s.io/apiextensions-api/pkg/apis/apiextensions/v1"
+	apiextv1types "k8s.io/apiextensions-api/pkg/apis/apiextensions/v1"
 	apiext "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions"
-	apiextv1 "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1"
+	apiextv1conversion "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1"
 	structuralschema "k8s.io/apiextensions-apiserver/pkg/apiserver/schema"
 	apiequality "k8s.io/apimachinery/pkg/api/equality"
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
@@ -610,12 +610,12 @@ func clusterForMaintenanceAPITest() publicv1.Cluster {
 
 func maintenanceClusterSchemaProcessor(t *testing.T, schemaYAML string) *pkgschema.Processor {
 	t.Helper()
-	var propsV1 apiextensionsv1.JSONSchemaProps
+	var propsV1 apiextv1types.JSONSchemaProps
 	if err := yaml.Unmarshal([]byte(schemaYAML), &propsV1); err != nil {
 		t.Fatal(err)
 	}
 	var props apiext.JSONSchemaProps
-	if err := apiextv1.Convert_v1_JSONSchemaProps_To_apiextensions_JSONSchemaProps(&propsV1, &props, nil); err != nil {
+	if err := apiextv1conversion.Convert_v1_JSONSchemaProps_To_apiextensions_JSONSchemaProps(&propsV1, &props, nil); err != nil {
 		t.Fatal(err)
 	}
 	structural, err := structuralschema.NewStructural(&props)

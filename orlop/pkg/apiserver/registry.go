@@ -14,9 +14,9 @@ import (
 	"github.com/openshift-online/gecko/orlop/pkg/apiserver/storage/memory"
 	"github.com/openshift-online/gecko/orlop/pkg/apiserver/types"
 
-	apiextensionsv1 "k8s.io/apiextensions-api/pkg/apis/apiextensions/v1"
+	apiextv1types "k8s.io/apiextensions-api/pkg/apis/apiextensions/v1"
 	apiext "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions"
-	apiextv1 "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1"
+	apiextv1conversion "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1"
 	"k8s.io/apiextensions-apiserver/pkg/apiserver/schema"
 	"k8s.io/apimachinery/pkg/runtime"
 	runtimeschema "k8s.io/apimachinery/pkg/runtime/schema"
@@ -259,13 +259,13 @@ func (r *ResourceRegistry) createPublicProcessor(schemaYAML string) (*pkgschema.
 
 // parseSchema parses YAML schema into structural schema and internal JSONSchemaProps.
 func (r *ResourceRegistry) parseSchema(schemaYAML string) (*schema.Structural, *apiext.JSONSchemaProps, error) {
-	var propsV1 apiextensionsv1.JSONSchemaProps
+	var propsV1 apiextv1types.JSONSchemaProps
 	if err := yaml.Unmarshal([]byte(schemaYAML), &propsV1); err != nil {
 		return nil, nil, err
 	}
 
 	var props apiext.JSONSchemaProps
-	if err := apiextv1.Convert_v1_JSONSchemaProps_To_apiextensions_JSONSchemaProps(&propsV1, &props, nil); err != nil {
+	if err := apiextv1conversion.Convert_v1_JSONSchemaProps_To_apiextensions_JSONSchemaProps(&propsV1, &props, nil); err != nil {
 		return nil, nil, err
 	}
 

@@ -11,9 +11,9 @@ import (
 	privatev1 "github.com/openshift-online/gecko/platform-api/api/private/v1"
 	publicv1 "github.com/openshift-online/gecko/platform-api/api/public/v1"
 
-	apiextensionsv1 "k8s.io/apiextensions-api/pkg/apis/apiextensions/v1"
+	apiextv1types "k8s.io/apiextensions-api/pkg/apis/apiextensions/v1"
 	apiext "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions"
-	apiextv1 "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1"
+	apiextv1conversion "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1"
 	structuralschema "k8s.io/apiextensions-apiserver/pkg/apiserver/schema"
 	"k8s.io/apimachinery/pkg/api/equality"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
@@ -101,7 +101,7 @@ func TestChannelPublicSpecOnlyExposesInstallDefault(t *testing.T) {
 	if len(spec) != 1 || spec["installDefaultVersion"] != "4.22.11" {
 		t.Fatalf("unexpected public Channel spec: %s", data)
 	}
-	var schema apiextensionsv1.JSONSchemaProps
+	var schema apiextv1types.JSONSchemaProps
 	if err := yaml.Unmarshal([]byte(publicv1.ChannelSchemaYAML), &schema); err != nil {
 		t.Fatal(err)
 	}
@@ -145,12 +145,12 @@ func TestChannelSchemaDefaultsSupportReleaseLinesAndExactPins(t *testing.T) {
 
 func newChannelSchemaProcessor(t *testing.T, schemaYAML string) *pkgschema.Processor {
 	t.Helper()
-	var propsV1 apiextensionsv1.JSONSchemaProps
+	var propsV1 apiextv1types.JSONSchemaProps
 	if err := yaml.Unmarshal([]byte(schemaYAML), &propsV1); err != nil {
 		t.Fatalf("unmarshal generated Channel schema: %v", err)
 	}
 	var props apiext.JSONSchemaProps
-	if err := apiextv1.Convert_v1_JSONSchemaProps_To_apiextensions_JSONSchemaProps(&propsV1, &props, nil); err != nil {
+	if err := apiextv1conversion.Convert_v1_JSONSchemaProps_To_apiextensions_JSONSchemaProps(&propsV1, &props, nil); err != nil {
 		t.Fatalf("convert generated Channel schema: %v", err)
 	}
 	structural, err := structuralschema.NewStructural(&props)

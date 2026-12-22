@@ -11,9 +11,9 @@ import (
 	pkgschema "github.com/openshift-online/gecko/orlop/pkg/apiserver/schema"
 	"github.com/openshift-online/gecko/orlop/pkg/apiserver/types"
 
-	apiextensionsv1 "k8s.io/apiextensions-api/pkg/apis/apiextensions/v1"
+	apiextv1types "k8s.io/apiextensions-api/pkg/apis/apiextensions/v1"
 	apiext "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions"
-	apiextv1 "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1"
+	apiextv1conversion "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1"
 	structuralschema "k8s.io/apiextensions-apiserver/pkg/apiserver/schema"
 	metainternalversion "k8s.io/apimachinery/pkg/apis/meta/internalversion"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
@@ -255,13 +255,13 @@ func (s *PreparedAggregatedServer) RunWithContext(ctx context.Context) error {
 // createProcessor creates a schema processor from YAML schema.
 // This replicates the logic from ResourceRegistry.createProcessor (which is unexported).
 func createProcessor(schemaYAML string) (*pkgschema.Processor, error) {
-	var propsV1 apiextensionsv1.JSONSchemaProps
+	var propsV1 apiextv1types.JSONSchemaProps
 	if err := yaml.Unmarshal([]byte(schemaYAML), &propsV1); err != nil {
 		return nil, fmt.Errorf("failed to unmarshal schema YAML: %w", err)
 	}
 
 	var props apiext.JSONSchemaProps
-	if err := apiextv1.Convert_v1_JSONSchemaProps_To_apiextensions_JSONSchemaProps(&propsV1, &props, nil); err != nil {
+	if err := apiextv1conversion.Convert_v1_JSONSchemaProps_To_apiextensions_JSONSchemaProps(&propsV1, &props, nil); err != nil {
 		return nil, fmt.Errorf("failed to convert schema: %w", err)
 	}
 
