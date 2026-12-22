@@ -7,6 +7,7 @@ import (
 
 	pkgschema "github.com/openshift-online/gecko/orlop/pkg/apiserver/schema"
 
+	apiextensionsv1 "k8s.io/apiextensions-api/pkg/apis/apiextensions/v1"
 	apiext "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions"
 	apiextv1 "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1"
 	"k8s.io/apiextensions-apiserver/pkg/apiserver/schema"
@@ -18,7 +19,7 @@ import (
 func newProcessor(t *testing.T, schemaYAML string) *pkgschema.Processor {
 	t.Helper()
 
-	var propsV1 apiextv1.JSONSchemaProps
+	var propsV1 apiextensionsv1.JSONSchemaProps
 	if err := yaml.Unmarshal([]byte(schemaYAML), &propsV1); err != nil {
 		t.Fatalf("failed to unmarshal YAML: %v", err)
 	}

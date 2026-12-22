@@ -1,9 +1,9 @@
 package handlers
 
 import (
+	"k8s.io/apimachinery/pkg/api/validate/content"
 	apivalidation "k8s.io/apimachinery/pkg/api/validation"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
-	"k8s.io/apimachinery/pkg/util/validation"
 	"k8s.io/apimachinery/pkg/util/validation/field"
 )
 
@@ -13,10 +13,10 @@ func validateMetadata(obj metav1.Object) error {
 
 	for k, v := range obj.GetLabels() {
 		labelPath := fldPath.Child("labels")
-		for _, msg := range validation.IsQualifiedName(k) {
+		for _, msg := range content.IsLabelKey(k) {
 			allErrs = append(allErrs, field.Invalid(labelPath, k, msg))
 		}
-		for _, msg := range validation.IsValidLabelValue(v) {
+		for _, msg := range content.IsLabelValue(v) {
 			allErrs = append(allErrs, field.Invalid(labelPath.Key(k), v, msg))
 		}
 	}

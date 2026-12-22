@@ -13,6 +13,7 @@ require (
 	github.com/open-feature/go-sdk-contrib/providers/flagd v0.8.1
 	github.com/openshift-online/gecko/orlop v0.1.0
 	golang.org/x/text v0.45.0
+	k8s.io/apiextensions-api v0.38.0
 	k8s.io/apiextensions-apiserver v0.38.0
 	k8s.io/apimachinery v0.38.0
 	k8s.io/apiserver v0.38.0
@@ -141,7 +142,6 @@ require (
 	gopkg.in/natefinch/lumberjack.v2 v2.2.1 // indirect
 	gopkg.in/yaml.v3 v3.0.1 // indirect
 	k8s.io/api v0.38.0 // indirect
-	k8s.io/apiextensions-api v0.38.0 // indirect
 	k8s.io/client-go v0.38.0 // indirect
 	k8s.io/klog/v2 v2.140.0 // indirect
 	k8s.io/kms v0.38.0 // indirect

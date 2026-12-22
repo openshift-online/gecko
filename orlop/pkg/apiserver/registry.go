@@ -14,6 +14,7 @@ import (
 	"github.com/openshift-online/gecko/orlop/pkg/apiserver/storage/memory"
 	"github.com/openshift-online/gecko/orlop/pkg/apiserver/types"
 
+	apiextensionsv1 "k8s.io/apiextensions-api/pkg/apis/apiextensions/v1"
 	apiext "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions"
 	apiextv1 "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1"
 	"k8s.io/apiextensions-apiserver/pkg/apiserver/schema"
@@ -258,7 +259,7 @@ func (r *ResourceRegistry) createPublicProcessor(schemaYAML string) (*pkgschema.
 
 // parseSchema parses YAML schema into structural schema and internal JSONSchemaProps.
 func (r *ResourceRegistry) parseSchema(schemaYAML string) (*schema.Structural, *apiext.JSONSchemaProps, error) {
-	var propsV1 apiextv1.JSONSchemaProps
+	var propsV1 apiextensionsv1.JSONSchemaProps
 	if err := yaml.Unmarshal([]byte(schemaYAML), &propsV1); err != nil {
 		return nil, nil, err
 	}

@@ -44,6 +44,7 @@ var (
 	// WIFConfigTemplateSchemaYAML contains the OpenAPI v3 schema for WIFConfigTemplate.
 	//go:embed .schemas/wifconfigtemplate_schema.yaml
 	WIFConfigTemplateSchemaYAML string
+
 )
 
 // ChannelResourceInfo describes the Channel resource type.
@@ -68,14 +69,14 @@ var ClusterResourceInfo = types.ResourceInfo{
 	SchemaYAML: ClusterSchemaYAML,
 	PrinterColumns: []types.PrinterColumn{
 		{
-			Name:     "Available",
-			Type:     "string",
-			JSONPath: ".status.conditions[?(@.type==\"HostedClusterAvailable\")].status",
+			Name:        "Available",
+			Type:        "string",
+			JSONPath:    ".status.conditions[?(@.type==\"HostedClusterAvailable\")].status",
 		},
 		{
-			Name:     "Age",
-			Type:     "date",
-			JSONPath: ".metadata.creationTimestamp",
+			Name:        "Age",
+			Type:        "date",
+			JSONPath:    ".metadata.creationTimestamp",
 		},
 	},
 }
@@ -89,24 +90,24 @@ var NodePoolResourceInfo = types.ResourceInfo{
 	SchemaYAML: NodePoolSchemaYAML,
 	PrinterColumns: []types.PrinterColumn{
 		{
-			Name:     "Available",
-			Type:     "string",
-			JSONPath: ".status.conditions[?(@.type==\"NodePoolAvailable\")].status",
+			Name:        "Available",
+			Type:        "string",
+			JSONPath:    ".status.conditions[?(@.type==\"NodePoolAvailable\")].status",
 		},
 		{
-			Name:     "Healthy",
-			Type:     "string",
-			JSONPath: ".status.conditions[?(@.type==\"NodePoolHealthy\")].status",
+			Name:        "Healthy",
+			Type:        "string",
+			JSONPath:    ".status.conditions[?(@.type==\"NodePoolHealthy\")].status",
 		},
 		{
-			Name:     "Progressing",
-			Type:     "string",
-			JSONPath: ".status.conditions[?(@.type==\"NodePoolProgressing\")].status",
+			Name:        "Progressing",
+			Type:        "string",
+			JSONPath:    ".status.conditions[?(@.type==\"NodePoolProgressing\")].status",
 		},
 		{
-			Name:     "Age",
-			Type:     "date",
-			JSONPath: ".metadata.creationTimestamp",
+			Name:        "Age",
+			Type:        "date",
+			JSONPath:    ".metadata.creationTimestamp",
 		},
 	},
 }

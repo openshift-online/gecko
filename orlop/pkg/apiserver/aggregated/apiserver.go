@@ -11,6 +11,7 @@ import (
 	pkgschema "github.com/openshift-online/gecko/orlop/pkg/apiserver/schema"
 	"github.com/openshift-online/gecko/orlop/pkg/apiserver/types"
 
+	apiextensionsv1 "k8s.io/apiextensions-api/pkg/apis/apiextensions/v1"
 	apiext "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions"
 	apiextv1 "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1"
 	structuralschema "k8s.io/apiextensions-apiserver/pkg/apiserver/schema"
@@ -254,7 +255,7 @@ func (s *PreparedAggregatedServer) RunWithContext(ctx context.Context) error {
 // createProcessor creates a schema processor from YAML schema.
 // This replicates the logic from ResourceRegistry.createProcessor (which is unexported).
 func createProcessor(schemaYAML string) (*pkgschema.Processor, error) {
-	var propsV1 apiextv1.JSONSchemaProps
+	var propsV1 apiextensionsv1.JSONSchemaProps
 	if err := yaml.Unmarshal([]byte(schemaYAML), &propsV1); err != nil {
 		return nil, fmt.Errorf("failed to unmarshal schema YAML: %w", err)
 	}

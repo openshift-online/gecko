@@ -8,7 +8,7 @@ import (
 	"github.com/openshift-online/gecko/orlop/pkg/apiserver/types"
 	generatedopenapi "github.com/openshift-online/gecko/orlop/pkg/generated/openapi"
 
-	apiextv1 "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1"
+	apiextensionsv1 "k8s.io/apiextensions-api/pkg/apis/apiextensions/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime"
 	openapicommon "k8s.io/kube-openapi/pkg/common"
@@ -79,7 +79,7 @@ func goTypeName(obj runtime.Object) string {
 }
 
 func schemaYAMLToOpenAPI(schemaYAML string) (*spec.Schema, error) {
-	var propsV1 apiextv1.JSONSchemaProps
+	var propsV1 apiextensionsv1.JSONSchemaProps
 	if err := yaml.Unmarshal([]byte(schemaYAML), &propsV1); err != nil {
 		return nil, err
 	}
@@ -87,7 +87,7 @@ func schemaYAMLToOpenAPI(schemaYAML string) (*spec.Schema, error) {
 	return jsonSchemaPropsToOpenAPI(&propsV1), nil
 }
 
-func jsonSchemaPropsToOpenAPI(props *apiextv1.JSONSchemaProps) *spec.Schema {
+func jsonSchemaPropsToOpenAPI(props *apiextensionsv1.JSONSchemaProps) *spec.Schema {
 	schema := &spec.Schema{}
 	schema.Type = spec.StringOrArray{props.Type}
 

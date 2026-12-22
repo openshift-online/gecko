@@ -11,6 +11,7 @@ import (
 	"github.com/openshift-online/gecko/orlop/pkg/apiserver/constants"
 	pkgschema "github.com/openshift-online/gecko/orlop/pkg/apiserver/schema"
 
+	apiextensionsv1 "k8s.io/apiextensions-api/pkg/apis/apiextensions/v1"
 	apiext "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions"
 	apiextv1 "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1"
 	extschema "k8s.io/apiextensions-apiserver/pkg/apiserver/schema"
@@ -571,7 +572,7 @@ func TestPrepareForUpdate_PreservesCreatedByAnnotation(t *testing.T) {
 func newObjectSchemaProcessor(t *testing.T) *pkgschema.Processor {
 	t.Helper()
 
-	var propsV1 apiextv1.JSONSchemaProps
+	var propsV1 apiextensionsv1.JSONSchemaProps
 	if err := yaml.Unmarshal([]byte(testv1.ObjectSchemaYAML), &propsV1); err != nil {
 		t.Fatalf("failed to unmarshal schema YAML: %v", err)
 	}
