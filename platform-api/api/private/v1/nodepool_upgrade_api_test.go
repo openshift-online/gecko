@@ -17,7 +17,7 @@ import (
 	privatev1 "github.com/openshift-online/gecko/platform-api/api/private/v1"
 	publicv1 "github.com/openshift-online/gecko/platform-api/api/public/v1"
 
-	apiextv1 "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1"
+	apiextensionsv1 "k8s.io/apiextensions-api/pkg/apis/apiextensions/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/utils/ptr"
@@ -37,7 +37,7 @@ func TestUpgradeStartTimeOnlyExposedOnNodePool(t *testing.T) {
 		{name: "public NodePool", schema: publicv1.NodePoolSchemaYAML, want: true},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
-			var schema apiextv1.JSONSchemaProps
+			var schema apiextensionsv1.JSONSchemaProps
 			if err := yaml.Unmarshal([]byte(tt.schema), &schema); err != nil {
 				t.Fatal(err)
 			}

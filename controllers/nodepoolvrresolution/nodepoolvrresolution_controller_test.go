@@ -22,6 +22,7 @@ import (
 	"k8s.io/utils/ptr"
 
 	"sigs.k8s.io/controller-runtime/pkg/client"
+	"sigs.k8s.io/controller-runtime/pkg/client/apiutil"
 	"sigs.k8s.io/controller-runtime/pkg/client/fake"
 	"sigs.k8s.io/controller-runtime/pkg/reconcile"
 )
@@ -129,11 +130,13 @@ func (m *storeClient) Apply(_ context.Context, _ runtime.ApplyConfiguration, _ .
 }
 func (m *storeClient) SubResource(_ string) client.SubResourceClient { return nil }
 func (m *storeClient) Scheme() *runtime.Scheme                       { return nil }
-func (m *storeClient) RESTMapper() meta.RESTMapper                   { return nil }
+func (m *storeClient) RESTMapper() apiutil.RESTMapper                { return nil }
 func (m *storeClient) GroupVersionKindFor(_ runtime.Object) (schema.GroupVersionKind, error) {
 	return schema.GroupVersionKind{}, nil
 }
-func (m *storeClient) IsObjectNamespaced(_ runtime.Object) (bool, error) { return false, nil }
+func (m *storeClient) IsObjectNamespaced(_ context.Context, _ runtime.Object) (bool, error) {
+	return false, nil
+}
 
 // ─── helpers ──────────────────────────────────────────────────────────────────
 

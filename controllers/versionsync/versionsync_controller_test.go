@@ -22,6 +22,7 @@ import (
 	"k8s.io/apimachinery/pkg/runtime/schema"
 
 	"sigs.k8s.io/controller-runtime/pkg/client"
+	"sigs.k8s.io/controller-runtime/pkg/client/apiutil"
 	"sigs.k8s.io/controller-runtime/pkg/client/fake"
 )
 
@@ -117,12 +118,12 @@ func (m *mockStoreClient) Status() client.SubResourceWriter { return &mockStatus
 func (m *mockStoreClient) SubResource(_ string) client.SubResourceClient {
 	return nil
 }
-func (m *mockStoreClient) Scheme() *runtime.Scheme     { return nil }
-func (m *mockStoreClient) RESTMapper() meta.RESTMapper { return nil }
+func (m *mockStoreClient) Scheme() *runtime.Scheme        { return nil }
+func (m *mockStoreClient) RESTMapper() apiutil.RESTMapper { return nil }
 func (m *mockStoreClient) GroupVersionKindFor(_ runtime.Object) (schema.GroupVersionKind, error) {
 	return schema.GroupVersionKind{}, nil
 }
-func (m *mockStoreClient) IsObjectNamespaced(_ runtime.Object) (bool, error) {
+func (m *mockStoreClient) IsObjectNamespaced(_ context.Context, _ runtime.Object) (bool, error) {
 	return false, nil
 }
 

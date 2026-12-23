@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	apiextv1 "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1"
+	apiextensionsv1 "k8s.io/apiextensions-api/pkg/apis/apiextensions/v1"
 
 	"sigs.k8s.io/controller-tools/pkg/crd"
 	"sigs.k8s.io/controller-tools/pkg/genall"
@@ -19,7 +19,7 @@ type schemaInfo struct {
 	plural                   string
 	singular                 string
 	namespaced               bool
-	schema                   *apiextv1.JSONSchemaProps
+	schema                   *apiextensionsv1.JSONSchemaProps
 	printerColumns           []printerColumn
 	verbs                    []string // from +orlop:public-verbs annotation; nil means all verbs allowed
 	authorizationExemptVerbs []string // from +orlop:authorization-exempt-verbs annotation
@@ -138,7 +138,7 @@ func (g *Generator) embedSchemas(crdDir string, targetDir string) error {
 			return fmt.Errorf("failed to read CRD file %s: %w", crdPath, err)
 		}
 
-		var crd apiextv1.CustomResourceDefinition
+		var crd apiextensionsv1.CustomResourceDefinition
 		if err := yaml.Unmarshal(data, &crd); err != nil {
 			return fmt.Errorf("failed to unmarshal CRD %s: %w", crdPath, err)
 		}
@@ -171,7 +171,7 @@ func (g *Generator) embedSchemas(crdDir string, targetDir string) error {
 			typeName:                 kindName,
 			plural:                   crd.Spec.Names.Plural,
 			singular:                 crd.Spec.Names.Singular,
-			namespaced:               crd.Spec.Scope == apiextv1.NamespaceScoped,
+			namespaced:               crd.Spec.Scope == apiextensionsv1.NamespaceScoped,
 			schema:                   version.Schema.OpenAPIV3Schema,
 			printerColumns:           printerCols,
 			verbs:                    g.typeVerbs[kindName],
