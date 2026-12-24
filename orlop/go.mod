@@ -24,7 +24,7 @@ require (
 	k8s.io/component-base v0.38.0
 	k8s.io/kube-openapi v0.0.0-20261014044854-ca3452a79603
 	k8s.io/utils v0.0.0-20261209134722-0fdc4ec4e9cd
-	sigs.k8s.io/controller-runtime v0.25.1-0.20261218201948-2d47743cb31c
+	sigs.k8s.io/controller-runtime v0.25.3
 	sigs.k8s.io/controller-tools v0.23.0
 	sigs.k8s.io/yaml v1.6.0
 )
