@@ -10,7 +10,7 @@ require (
 	github.com/google/uuid v1.6.0
 	github.com/lib/pq v1.12.3
 	github.com/open-feature/go-sdk v1.20.1
-	github.com/open-feature/go-sdk-contrib/providers/flagd v0.8.1
+	github.com/open-feature/go-sdk-contrib/providers/flagd v0.8.2
 	github.com/openshift-online/gecko/orlop v0.1.0
 	golang.org/x/text v0.45.0
 	k8s.io/apiextensions-api v0.38.0
@@ -24,7 +24,7 @@ require (
 )
 
 require (
-	buf.build/gen/go/open-feature/flagd/connectrpc/go v1.21.0-20260824202443-4824facda674.1 // indirect
+	buf.build/gen/go/open-feature/flagd/connectrpc/go v1.21.1-20260824202443-4824facda674.1 // indirect
 	buf.build/gen/go/open-feature/flagd/grpc/go v1.6.2-20260824202443-4824facda674.1 // indirect
 	buf.build/gen/go/open-feature/flagd/protocolbuffers/go v1.36.12-20260824202443-4824facda674.2 // indirect
 	cel.dev/cel-go v0.33.4 // indirect
@@ -38,8 +38,8 @@ require (
 	cloud.google.com/go/monitoring v1.32.1 // indirect
 	cloud.google.com/go/spanner v1.96.2 // indirect
 	connectrpc.com/connect v1.21.1 // indirect
-	connectrpc.com/connect/v2 v2.0.2 // indirect
-	connectrpc.com/otelconnect v0.12.0 // indirect
+	connectrpc.com/connect/v2 v2.1.0 // indirect
+	connectrpc.com/otelconnect v0.12.1 // indirect
 	github.com/GoogleCloudPlatform/grpc-gcp-go/grpcgcp v1.6.0 // indirect
 	github.com/antlr4-go/antlr/v4 v4.13.1 // indirect
 	github.com/beorn7/perks v1.0.1 // indirect
@@ -84,8 +84,8 @@ require (
 	github.com/inconshreveable/mousetrap v1.1.0 // indirect
 	github.com/kylelemons/godebug v1.1.0 // indirect
 	github.com/munnerz/goautoneg v0.0.0-20191010083416-a7dc8b61c822 // indirect
-	github.com/open-feature/flagd-schemas v0.2.15 // indirect
-	github.com/open-feature/flagd/core v0.19.3 // indirect
+	github.com/open-feature/flagd-schemas v0.2.17 // indirect
+	github.com/open-feature/flagd/core v0.20.0 // indirect
 	github.com/pandatix/go-abnf v0.5.5 // indirect
 	github.com/planetscale/vtprotobuf v0.6.1-0.20260702190614-8ae5a48058df // indirect
 	github.com/pmezard/go-difflib v1.0.1-0.20181226105442-5d4384ee4fb2 // indirect
