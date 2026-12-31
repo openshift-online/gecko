@@ -10,7 +10,7 @@ require (
 	github.com/google/uuid v1.6.0
 	github.com/openshift-online/gecko/orlop v0.1.0
 	github.com/openshift-online/gecko/platform-api v0.1.1
-	github.com/openshift-online/kube-applier-gcp v0.0.0-20261226202711-2cce75e80edd
+	github.com/openshift-online/kube-applier-gcp v0.0.0-20261231162525-a49007d1e591
 	github.com/prometheus/client_golang v1.25.0
 	github.com/spf13/cobra v1.10.2
 	github.com/stretchr/testify v1.12.1
@@ -21,7 +21,7 @@ require (
 	k8s.io/api v0.38.0
 	k8s.io/apimachinery v0.38.0
 	k8s.io/client-go v0.38.0
-	k8s.io/utils v0.0.0-20261209134722-0fdc4ec4e9cd
+	k8s.io/utils v0.0.0-20261228143213-df350c747765
 	sigs.k8s.io/controller-runtime v0.25.1-0.20261218201948-2d47743cb31c
 	sigs.k8s.io/yaml v1.6.0
 )
