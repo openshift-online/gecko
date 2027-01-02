@@ -48,6 +48,9 @@ func (c *Cluster) ValidateCreate(ctx context.Context) error {
 	if err := c.validateSlug(nil); err != nil {
 		return err
 	}
+	if err := c.validatePlatformRegion(ctx); err != nil {
+		return err
+	}
 	if err := c.validateIngressEmail(); err != nil {
 		return err
 	}
@@ -80,6 +83,18 @@ func (c *Cluster) validateCreateRelease(ctx context.Context) error {
 // defaultReleaseChannelGroup mirrors the controller-side default for Clusters
 // that omit spec.release.channelGroup.
 const defaultReleaseChannelGroup = "stable"
+
+// validatePlatformRegion enforces that a created Cluster's GCP region matches
+// the region this platform serves. It is a no-op when the server has not
+// installed a region checker (unset --region, standalone validation tests).
+// Updates need no guard: spec.platform.gcp.region is schema-immutable.
+func (c *Cluster) validatePlatformRegion(ctx context.Context) error {
+	validate := getValidatorDeps().ValidateClusterRegion
+	if validate == nil || c.Spec.Platform.GCP == nil || c.Spec.Platform.GCP.Region == "" {
+		return nil
+	}
+	return validate(ctx, c.Spec.Platform.GCP.Region)
+}
 
 // validateReleaseCatalog rejects release requests that the platform Version
 // catalog definitively does not offer. It is a no-op when the server has not

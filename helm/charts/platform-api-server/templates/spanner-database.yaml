@@ -4,7 +4,7 @@ kind: SpannerDatabase
 metadata:
   name: {{ .Values.spanner.databaseId }}
   annotations:
-    cnrm.cloud.google.com/project-id: {{ required "spanner.projectId is required when spanner is enabled" .Values.spanner.projectId | quote }}
+    cnrm.cloud.google.com/project-id: {{ .Values.spanner.projectId | quote }}
     # Abandon: if this CR is ever deleted (app pruning, accidental removal),
     # KCC must NOT delete the GCP database. Data preservation over cleanup.
     cnrm.cloud.google.com/deletion-policy: abandon

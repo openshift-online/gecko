@@ -1,0 +1,53 @@
+{{- $gsa := "" -}}
+{{- if .Values.serviceAccount.annotations -}}
+{{- $gsa = index .Values.serviceAccount.annotations "iam.gke.io/gcp-service-account" -}}
+{{- end -}}
+{{- $member := printf "serviceAccount:%s.svc.id.goog[%s/%s]" .Values.project .Release.Namespace (include "platform-api-server.serviceAccountName" .) -}}
+{{- if $gsa -}}
+{{- $member = printf "serviceAccount:%s" $gsa -}}
+{{- end -}}
+# Least-privilege IAM for NodePool zone-existence validation: the workload
+# lists the (global) Compute zone catalog through compute.zones.list in the
+# mandatory project value. The member is the identity the pod authenticates
+# as: the GSA from the kube service account's
+# iam.gke.io/gcp-service-account annotation when set (classic Workload
+# Identity), otherwise the kube service account's direct Workload Identity
+# principal (serviceAccount:PROJECT.svc.id.goog[NAMESPACE/KSA]). A custom
+# role keeps the grant to the single permission instead of the broader
+# roles/compute.viewer, and ships atomically with the server code that needs
+# it. Config Connector is a core component deployed everywhere, so the
+# resources render unconditionally. Assumes one
+# platform-api-server release per project, matching the deployment model.
+apiVersion: iam.cnrm.cloud.google.com/v1beta1
+kind: IAMCustomRole
+metadata:
+  name: {{ printf "%s-zone-viewer-role" (include "platform-api-server.fullname" .) }}
+  annotations:
+    argocd.argoproj.io/sync-wave: "-5"
+    cnrm.cloud.google.com/project-id: {{ .Values.project | quote }}
+  labels:
+    {{- include "platform-api-server.labels" . | nindent 4 }}
+spec:
+  resourceID: geckoPlatformApiZoneViewer
+  title: Gecko Platform API Zone Viewer
+  description: Lists the Compute zone catalog for NodePool zone-existence validation.
+  permissions:
+    - compute.zones.list
+  stage: GA
+---
+apiVersion: iam.cnrm.cloud.google.com/v1beta1
+kind: IAMPolicyMember
+metadata:
+  name: {{ printf "%s-zone-viewer-member" (include "platform-api-server.fullname" .) }}
+  annotations:
+    argocd.argoproj.io/sync-wave: "-5"
+    cnrm.cloud.google.com/project-id: {{ .Values.project | quote }}
+  labels:
+    {{- include "platform-api-server.labels" . | nindent 4 }}
+spec:
+  member: {{ $member }}
+  role: {{ printf "projects/%s/roles/geckoPlatformApiZoneViewer" .Values.project | quote }}
+  resourceRef:
+    apiVersion: resourcemanager.cnrm.cloud.google.com/v1beta1
+    kind: Project
+    external: {{ printf "projects/%s" .Values.project | quote }}

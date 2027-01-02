@@ -154,6 +154,8 @@ type GCPClusterPlatform struct {
 	ProjectID string `json:"projectID,omitempty"`
 
 	// region is the GCP region in which the cluster resides (e.g., us-central1, europe-west2).
+	// Must be the region where the gecko platform instance runs; creates in any
+	// other region are rejected.
 	// Must start with lowercase letters, contain exactly one hyphen, and end with digits.
 	// For a full list of valid regions, see: https://cloud.google.com/compute/docs/regions-zones.
 	//

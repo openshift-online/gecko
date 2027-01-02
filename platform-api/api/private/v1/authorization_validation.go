@@ -85,6 +85,13 @@ type ValidatorDeps struct {
 	RoleExists              func(context.Context, string, string) (bool, error)
 	PlatformRoleExists      func(context.Context, string) (bool, error)
 	ValidateNodePoolUpgrade func(context.Context, *NodePool, string) error
+	// ValidateNodePoolZone cross-checks spec.platform.gcp.zone against the
+	// parent Cluster's region when a NodePool is created.
+	ValidateNodePoolZone func(context.Context, *NodePool) error
+	// ValidateClusterRegion reports whether a Cluster's GCP region matches
+	// the region this platform serves. An unset checker (no --region) skips
+	// the check.
+	ValidateClusterRegion func(context.Context, string) error
 	// ValidateClusterRelease reports whether the Version catalog offers a
 	// release version in a channel group. It receives the effective channel
 	// group (empty spec values already defaulted).

@@ -75,9 +75,10 @@ spec:
             - --private-metrics-always-allow=true
             {{- end }}
             - --enable-iam-application-writes={{ .Values.iamApplications.enabled }}
+            - --region={{ .Values.region }}
+            - --gcp-project={{ .Values.project }}
             {{- if .Values.publicApi.replicationWriteGuard.enabled }}
             - --replication-write-guard
-            - --region={{ required "publicApi.replicationWriteGuard.region is required when the guard is enabled" .Values.publicApi.replicationWriteGuard.region }}
             - --leader-region={{ required "publicApi.replicationWriteGuard.leaderRegion is required when the guard is enabled" .Values.publicApi.replicationWriteGuard.leaderRegion }}
             - --replicate={{ required "publicApi.replicationWriteGuard.replicate is required when the guard is enabled" .Values.publicApi.replicationWriteGuard.replicate }}
             {{- end }}

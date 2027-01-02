@@ -191,7 +191,8 @@ type GCPNodePoolPlatform struct {
 	DiskType string `json:"diskType,omitempty"`
 
 	// zone is the GCP zone where node instances will be created.
-	// Must be a valid zone within the cluster's region.
+	// Must be a valid zone in the region where the gecko platform runs; creates
+	// and zone-setting updates in any other region are rejected.
 	// Format: {region}-{zone} (e.g. us-central1-a, europe-west2-b)
 	// See https://cloud.google.com/compute/docs/regions-zones for available zones.
 	//
